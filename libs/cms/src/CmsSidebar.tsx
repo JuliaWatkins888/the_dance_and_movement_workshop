@@ -28,7 +28,9 @@ export const CmsSidebar = ({ isCollapsed, onToggleCollapsed }: CmsSidebarProps) 
       padding={{ base: 16 }}
       className={`${isCollapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH} shrink-0 overflow-hidden transition-all duration-200`}
     >
-      <Box flex={{ direction: 'col', gap: 4 }} className="flex-1">
+      {/* min-h-0 lets this flex child shrink below its content height so overflow-y-auto can
+          engage; the collapse toggle below stays pinned at the bottom of the nav. */}
+      <Box flex={{ direction: 'col', gap: 4 }} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {visibleModules.map((cmsModule) => (
           <Button
             key={cmsModule.id}
@@ -49,7 +51,7 @@ export const CmsSidebar = ({ isCollapsed, onToggleCollapsed }: CmsSidebarProps) 
       <Button
         variant={{ kind: 'ghost', color: 'surface' }}
         textColor={{ color: 'surface', intensity: 950 }}
-        className={`flex flex-row items-center gap-2 ${isCollapsed ? 'justify-center' : 'justify-start'}`}
+        className={`flex shrink-0 flex-row items-center gap-2 ${isCollapsed ? 'justify-center' : 'justify-start'}`}
         aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         onClick={onToggleCollapsed}
       >
