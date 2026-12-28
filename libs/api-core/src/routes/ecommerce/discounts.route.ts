@@ -4,7 +4,7 @@ import { asyncHandler, ConflictError, createSuccessResponse, NotFoundError } fro
 import { requireAuth } from '@inithium/auth';
 import { requirePermission } from '@inithium/permissions';
 import { getDiscountRepository } from '@inithium/db';
-import { purchasableSources } from '@inithium/ecommerce';
+import { discountableSourceTypes } from '@inithium/ecommerce';
 import { createDiscountSchema, updateDiscountSchema } from '../../schemas/ecommerce.schema';
 import { normalizeParam, paginatedResponse, parseBody, parsePaging, queryString } from './ecommerceHttp';
 
@@ -31,7 +31,7 @@ router.get(
 router.get(
   '/api/discounts/source-types',
   asyncHandler(async (_req: Request, res: Response) => {
-    res.status(200).json(createSuccessResponse(purchasableSources.map((source) => source.sourceType)));
+    res.status(200).json(createSuccessResponse(discountableSourceTypes()));
   }),
 );
 

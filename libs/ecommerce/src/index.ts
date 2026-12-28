@@ -6,7 +6,7 @@ export type {
   ResolvedBilling,
   PurchasableValidation,
 } from './purchasables/purchasable.contract';
-export { purchasableSources, findPurchasableSource } from './purchasables/registry';
+export { purchasableSources, findPurchasableSource, discountableSourceTypes } from './purchasables/registry';
 export { PRODUCT_SOURCE_TYPE } from './purchasables/product.purchasable';
 export { CLASS_SOURCE_TYPE } from './purchasables/class.purchasable';
 export { DROP_IN_SOURCE_TYPE } from './purchasables/drop-in.purchasable';
