@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Box, Button, Text } from '@inithium/ui';
 import type { UploadAssetResult, UploadPurpose } from '@inithium/api-client';
-import { UPLOAD_IMAGE_ACCEPT, useCloudImageUpload, validateUploadImage } from './cloud-image-upload';
+import { prepareUploadImage, UPLOAD_IMAGE_ACCEPT, useCloudImageUpload } from './cloud-image-upload';
 
 export interface CloudImageUploadButtonProps {
   readonly purpose: UploadPurpose;
@@ -16,6 +16,7 @@ export interface CloudImageUploadButtonProps {
 export const CloudImageUploadButton = ({ purpose, onUploaded, disabled }: CloudImageUploadButtonProps) => {
   const [uploadImage, { isLoading }] = useCloudImageUpload(purpose);
   const [uploadError, setUploadError] = useState<string | undefined>(undefined);
+  const [isPreparing, setIsPreparing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelected = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -23,12 +24,17 @@ export const CloudImageUploadButton = ({ purpose, onUploaded, disabled }: CloudI
     event.target.value = '';
     if (!file) return;
 
-    const invalid = validateUploadImage(file);
-    setUploadError(invalid);
-    if (invalid) return;
+    setUploadError(undefined);
+    setIsPreparing(true);
+    const prepared = await prepareUploadImage(file);
+    setIsPreparing(false);
+    if ('error' in prepared) {
+      setUploadError(prepared.error);
+      return;
+    }
 
     try {
-      onUploaded(await uploadImage(file));
+      onUploaded(await uploadImage(prepared.file));
     } catch (error) {
       setUploadError((error as Error).message);
     }
@@ -38,12 +44,12 @@ export const CloudImageUploadButton = ({ purpose, onUploaded, disabled }: CloudI
     <Box flex={{ direction: 'col', gap: 4 }}>
       <Box flex={{ direction: 'row', align: 'center', gap: 8 }}>
         <input ref={fileInputRef} type="file" accept={UPLOAD_IMAGE_ACCEPT} className="hidden" onChange={handleFileSelected} />
-        <Button variant={{ kind: 'filled', color: 'primary' }} onClick={() => fileInputRef.current?.click()} disabled={disabled || isLoading}>
+        <Button variant={{ kind: 'filled', color: 'primary' }} onClick={() => fileInputRef.current?.click()} disabled={disabled || isLoading || isPreparing}>
           Choose File
         </Button>
-        {isLoading ? (
+        {isPreparing || isLoading ? (
           <Text as="span" textColor={{ color: 'surface', intensity: 600 }} className="text-xs">
-            Uploading…
+            {isPreparing ? 'Resizing…' : 'Uploading…'}
           </Text>
         ) : null}
       </Box>
