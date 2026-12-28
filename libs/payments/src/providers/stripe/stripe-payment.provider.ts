@@ -196,8 +196,15 @@ export const stripePaymentProvider: PaymentProvider = {
       metadata: { userId },
     };
     if (existingCustomerId) {
-      await stripe.customers.update(existingCustomerId, details);
-      return existingCustomerId;
+      try {
+        await stripe.customers.update(existingCustomerId, details);
+        return existingCustomerId;
+      } catch (error) {
+        // A stored id from the other Stripe mode (test-mode customers after the switch to live
+        // keys) or a customer deleted in the Dashboard: start a fresh customer instead of failing
+        // checkout. The caller re-links the user to the returned id.
+        if ((error as { code?: string }).code !== 'resource_missing') throw error;
+      }
     }
     const customer = await stripe.customers.create(details);
     return customer.id;

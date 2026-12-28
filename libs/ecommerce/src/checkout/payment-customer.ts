@@ -19,7 +19,13 @@ export const ensurePaymentCustomer = async (userId: string, address: PostalAddre
     name: [user.firstName, user.lastName].filter(Boolean).join(' '),
     address,
   });
-  if (existing) return providerCustomerId;
+  if (existing) {
+    // The provider replaced a customer it no longer recognizes (see ensureCustomer).
+    if (providerCustomerId !== existing.providerCustomerId) {
+      await customers.updateProviderCustomerId(existing.id, providerCustomerId);
+    }
+    return providerCustomerId;
+  }
 
   try {
     await customers.create({ userId, provider: provider.name, providerCustomerId });
