@@ -1,6 +1,6 @@
 # QA-17: PayPal as a payment option (via Stripe)
 
-- **Status:** `todo`
+- **Status:** `blocked` (waiting on the Stripe Dashboard eligibility check)
 - **Priority:** P2 (client: "not urgent")
 - **Depends on:** -
 - **Branch:** `feature/qa-17-paypal`
@@ -12,7 +12,7 @@
 ## Current state
 
 - One payment provider: Stripe (`libs/payments/src/active-provider.ts`), with the Payment Element
-  on the web (`apps/web/src/pages/ecommerce/payment/StripePaymentFields.tsx`).
+  on the web (`libs/ui/src/payments/StripePaymentFields.tsx`).
 - Monthly class plans are Stripe subscriptions billed to a saved card.
 
 ## Decisions
@@ -43,7 +43,38 @@
 
 ## Findings
 
-_(Stripe eligibility result goes here.)_
+**2026-11-25, from Stripe's docs (still needs the Dashboard check):**
+
+- Stripe's support article "PayPal payment method availability" lists PayPal only for Stripe
+  businesses based in the EU (except Hungary), Liechtenstein, Norway, the UK and Switzerland.
+  The **US is not on the list**, so a US-based studio account most likely **can't** turn PayPal on
+  through Stripe.
+- For eligible accounts, recurring PayPal payments are supported, though some accounts need
+  approval first.
+- Stripe's other route for accounts outside those countries is a *PayPal custom payment method*.
+  Stripe only shows that as a button; the payment itself runs through the studio's own PayPal
+  account. That's effectively the native-PayPal fallback in "Decisions", so it needs its own
+  estimate.
+
+**Still to do:** open Stripe Dashboard → Settings → Payment methods on the studio's live account
+and confirm whether PayPal is offered. If it isn't, this ticket stops here per "Decisions"
+(re-plan a native PayPal provider, or close it).
+
+**Code notes for when it goes ahead (checked 2026-11-25):**
+
+- `charge()` in `libs/payments/src/providers/stripe/stripe-payment.provider.ts` passes an explicit
+  `payment_method_types: ['card']`, and it must match the Payment Element's `paymentMethodTypes` in
+  `libs/ui/src/payments/StripePaymentFields.tsx`. Allowing PayPal for one-time carts means
+  changing both together, based on whether the cart has a monthly plan.
+- Today nothing sends a `return_url`. Cards finish in the page (3-D Secure via `requires_action`),
+  but PayPal redirects away from the site, so the redirect step is new work, not just a check of
+  the existing path.
+
+**Note for the client response:** PayPal through Stripe looks to be offered only to businesses in
+Europe and the UK, so we're checking the studio's Stripe account to confirm. If it isn't
+available, adding PayPal would mean connecting a separate PayPal account. That's a bigger job,
+and we'd quote it separately. Card payments, including Apple Pay and Google Pay where enabled,
+are unaffected.
 
 ## Acceptance criteria
 
