@@ -24,4 +24,8 @@ export const createMongoPaymentCustomerRepository = (model: Model<PaymentCustome
     const doc = await model.create(input);
     return mapToPaymentCustomerEntity(doc);
   },
+  updateProviderCustomerId: async (id: string, providerCustomerId: string): Promise<PaymentCustomerEntity | null> => {
+    const doc = await model.findByIdAndUpdate(id, { providerCustomerId }, { new: true }).exec();
+    return doc ? mapToPaymentCustomerEntity(doc) : null;
+  },
 });

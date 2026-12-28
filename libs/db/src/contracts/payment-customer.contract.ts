@@ -15,4 +15,5 @@ export type CreatePaymentCustomerInput = Omit<PaymentCustomerEntity, 'id' | 'cre
 export interface PaymentCustomerRepository {
   findByUserId: (userId: string, provider: string) => Promise<PaymentCustomerEntity | null>;
   create: (input: CreatePaymentCustomerInput) => Promise<PaymentCustomerEntity>;
+  updateProviderCustomerId: (id: string, providerCustomerId: string) => Promise<PaymentCustomerEntity | null>;
 }
