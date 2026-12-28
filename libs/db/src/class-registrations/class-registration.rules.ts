@@ -27,7 +27,8 @@ export const describeAttendee = async (userId: string, userName: string, ref: At
 };
 
 // Checks the attendee belongs to the account and is eligible for the course (or workshop - any
-// age range works) today. `offering` only words the rejection reason.
+// age range works) today. `offering` only words the rejection reason. `skipAgeCheck` is the staff
+// age override: the attendee must still belong to the account.
 export const resolveEligibleAttendee = async (
   userId: string,
   userName: string,
@@ -35,16 +36,17 @@ export const resolveEligibleAttendee = async (
   course: Pick<CourseEntity, 'minAgeYears' | 'maxAgeYears'>,
   now: Date,
   offering = 'class',
+  skipAgeCheck = false,
 ): Promise<AttendeeResolution> => {
   if (ref.type === 'self') {
-    return isSelfEnrollable(course)
+    return skipAgeCheck || isSelfEnrollable(course)
       ? { ok: true, attendee: { type: 'self', name: userName } }
       : { ok: false, reason: `This ${offering} is for younger dancers - choose one of your students.` };
   }
   const child = await getChildRepository().findById(ref.childId);
   if (!child || child.parentUserId !== userId) return { ok: false, reason: 'Choose one of your own students.' };
   const name = [child.firstName, child.lastName].filter(Boolean).join(' ');
-  if (!isAgeEligible(child.birthDate, now, course)) {
+  if (!skipAgeCheck && !isAgeEligible(child.birthDate, now, course)) {
     return { ok: false, reason: `${child.firstName} isn’t in this ${offering}’s age range.` };
   }
   return { ok: true, attendee: { type: 'child', childId: child.id, name } };

@@ -18,6 +18,7 @@ import {
 import type { ClassAttendeeDto, ClassPlanOptionDto, DeskAccountDetailDto } from '@inithium/api-client';
 import { attendeeKey, attendeeOptions, formatCalendarDay, sectionLabel } from './deskShared';
 import type { DeskLine } from './deskShared';
+import { AgeOverrideField, useAgeOverride } from './AgeOverrideField';
 
 type ItemKind = 'class' | 'drop-in' | 'class-card' | 'workshop';
 
@@ -56,6 +57,7 @@ const ClassPicker = ({ attendees, currency, onAdd }: PickerProps) => {
   const [sectionId, setSectionId] = useState('');
   const [plan, setPlan] = useState('');
   const [attendee, setAttendee] = useState(attendees[0] ? attendeeKey(attendees[0]) : '');
+  const age = useAgeOverride();
 
   const course = courses.find((candidate) => candidate.id === courseId);
   const section = course?.sections.find((candidate) => candidate.id === sectionId);
@@ -73,15 +75,16 @@ const ClassPicker = ({ attendees, currency, onAdd }: PickerProps) => {
     onAdd({
       key: `class-${section.id}-${planKey(option)}-${attendeeKey(dancer)}`,
       title: `${course.name} · ${sectionLabel(section)}`,
-      detail: `${planLabel(option, currency)} · for ${dancer.name}`,
+      detail: `${planLabel(option, currency)} · for ${dancer.name}${age.detailSuffix}`,
       input: {
         sourceType: CLASS_SOURCE_TYPE,
         sourceId: section.id,
-        options: toClassLineOptions(dancer, { kind: option.kind, ...(option.semesterId ? { semesterId: option.semesterId } : {}) }),
+        options: age.applyTo(toClassLineOptions(dancer, { kind: option.kind, ...(option.semesterId ? { semesterId: option.semesterId } : {}) })),
         quantity: 1,
       },
     });
     setPlan('');
+    age.reset();
   };
 
   if (isLoading) return <Text as="p" textColor={{ color: 'surface', intensity: 600 }} className="text-sm">Loading classes…</Text>;
@@ -116,11 +119,12 @@ const ClassPicker = ({ attendees, currency, onAdd }: PickerProps) => {
       {section ? (
         <Box flex={{ direction: 'row', wrap: 'wrap', align: 'end', gap: 8 }}>
           <AttendeeSelect attendees={attendees} value={attendee} onChange={setAttendee} />
-          <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!option || !dancer} onClick={add}>
+          <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!option || !dancer || age.isIncomplete} onClick={add}>
             Add class
           </Button>
         </Box>
       ) : null}
+      {section ? <AgeOverrideField override={age.override} onChange={age.setOverride} /> : null}
       {course && course.sections.length === 0 ? (
         <Text as="p" textColor={{ color: 'surface', intensity: 700 }} className="text-sm">
           No sections of this class are open for registration.
@@ -166,6 +170,7 @@ const DropInPicker = ({ attendees, currency, onAdd }: PickerProps) => {
   const [sectionId, setSectionId] = useState('');
   const [date, setDate] = useState('');
   const [attendee, setAttendee] = useState(attendees[0] ? attendeeKey(attendees[0]) : '');
+  const age = useAgeOverride();
 
   const course = courses.find((candidate) => candidate.id === courseId);
   const section = course?.sections.find((candidate) => candidate.id === sectionId);
@@ -176,10 +181,11 @@ const DropInPicker = ({ attendees, currency, onAdd }: PickerProps) => {
     onAdd({
       key: `drop-in-${section.id}-${date}-${attendeeKey(dancer)}`,
       title: `${course.name} · ${sectionLabel(section)}`,
-      detail: `Drop-in ${formatCalendarDay(`${date}T00:00:00.000Z`)} · ${formatMoney(course.dropInPriceCents, currency)} · for ${dancer.name}`,
-      input: { sourceType: DROP_IN_SOURCE_TYPE, sourceId: section.id, options: toDropInLineOptions(dancer, date), quantity: 1 },
+      detail: `Drop-in ${formatCalendarDay(`${date}T00:00:00.000Z`)} · ${formatMoney(course.dropInPriceCents, currency)} · for ${dancer.name}${age.detailSuffix}`,
+      input: { sourceType: DROP_IN_SOURCE_TYPE, sourceId: section.id, options: age.applyTo(toDropInLineOptions(dancer, date)), quantity: 1 },
     });
     setDate('');
+    age.reset();
   };
 
   if (isLoading) return <Text as="p" textColor={{ color: 'surface', intensity: 600 }} className="text-sm">Loading classes…</Text>;
@@ -213,11 +219,12 @@ const DropInPicker = ({ attendees, currency, onAdd }: PickerProps) => {
       {section ? (
         <Box flex={{ direction: 'row', wrap: 'wrap', align: 'end', gap: 8 }}>
           <AttendeeSelect attendees={attendees} value={attendee} onChange={setAttendee} />
-          <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!date || !dancer} onClick={add}>
+          <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!date || !dancer || age.isIncomplete} onClick={add}>
             Add drop-in
           </Button>
         </Box>
       ) : null}
+      {section ? <AgeOverrideField override={age.override} onChange={age.setOverride} /> : null}
     </Box>
   );
 };
@@ -283,6 +290,7 @@ const WorkshopPicker = ({ attendees, currency, onAdd }: PickerProps) => {
   const [workshopId, setWorkshopId] = useState('');
   const [dayIds, setDayIds] = useState<string[]>([]);
   const [attendee, setAttendee] = useState(attendees[0] ? attendeeKey(attendees[0]) : '');
+  const age = useAgeOverride();
 
   const workshop = open.find((candidate) => candidate.id === workshopId);
   const dancer = attendees.find((candidate) => attendeeKey(candidate) === attendee);
@@ -292,15 +300,16 @@ const WorkshopPicker = ({ attendees, currency, onAdd }: PickerProps) => {
 
   const add = () => {
     if (!workshop || !dancer || dayIds.length === 0) return;
-    const options = toWorkshopLineOptions(dancer, workshop, dayIds);
+    const options = age.applyTo(toWorkshopLineOptions(dancer, workshop, dayIds));
     const isFull = dayIds.length === workshop.days.length;
     onAdd({
       key: `workshop-${workshop.id}-${options['days']}-${attendeeKey(dancer)}`,
       title: workshop.title,
-      detail: `${isFull ? 'All days' : workshop.days.filter((day) => dayIds.includes(day.id)).map((day) => formatCalendarDay(day.date)).join(', ')} · for ${dancer.name}`,
+      detail: `${isFull ? 'All days' : workshop.days.filter((day) => dayIds.includes(day.id)).map((day) => formatCalendarDay(day.date)).join(', ')} · for ${dancer.name}${age.detailSuffix}`,
       input: { sourceType: WORKSHOP_SOURCE_TYPE, sourceId: workshop.id, options, quantity: 1 },
     });
     setDayIds([]);
+    age.reset();
   };
 
   if (isLoading) return <Text as="p" textColor={{ color: 'surface', intensity: 600 }} className="text-sm">Loading workshops…</Text>;
@@ -336,15 +345,20 @@ const WorkshopPicker = ({ attendees, currency, onAdd }: PickerProps) => {
           ))}
           <Box flex={{ direction: 'row', wrap: 'wrap', align: 'end', gap: 8 }}>
             <AttendeeSelect attendees={attendees} value={attendee} onChange={setAttendee} />
-            <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!dancer || dayIds.length === 0} onClick={add}>
+            <Button variant={{ kind: 'filled', color: 'primary' }} disabled={!dancer || dayIds.length === 0 || age.isIncomplete} onClick={add}>
               Add workshop
             </Button>
           </Box>
+          <AgeOverrideField override={age.override} onChange={age.setOverride} />
         </Box>
       ) : null}
     </Box>
   );
 };
+
+// The API's age rejection is worded for families; staff also need to know they can override it.
+const withOverrideHint = (reason: string): string =>
+  /age range|younger dancers/.test(reason) ? `${reason} To register them anyway, remove this item and add it again with Override age requirement.` : reason;
 
 interface ItemsSectionProps {
   readonly account: DeskAccountDetailDto;
@@ -377,7 +391,7 @@ export const ItemsSection = ({ account, currency, lines, lineErrors, onAdd, onRe
             </Text>
             {lineErrors.get(line.key) ? (
               <Text as="span" textColor={{ color: 'red', intensity: 600 }} className="text-sm">
-                {lineErrors.get(line.key)}
+                {withOverrideHint(lineErrors.get(line.key) ?? '')}
               </Text>
             ) : null}
           </Box>

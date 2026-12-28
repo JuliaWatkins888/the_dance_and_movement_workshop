@@ -11,6 +11,7 @@ import {
 } from '@inithium/db';
 import type { AttendeeRef, LineOptions, OrderEntity, OrderLine, WorkshopDayEntity, WorkshopEntity } from '@inithium/db';
 import type { PurchasableContext, PurchasableLineRef, PurchasableSource, ResolvedPurchasable } from './purchasable.contract';
+import { hasStaffAgeOverride } from './age-override';
 
 export const WORKSHOP_SOURCE_TYPE = 'workshop';
 
@@ -115,6 +116,7 @@ const workshopPurchasable: PurchasableSource = {
       workshop,
       ctx.now,
       'workshop',
+      hasStaffAgeOverride(ref, ctx),
     );
     if (!attendee.ok) return { ok: false, reason: attendee.reason };
 

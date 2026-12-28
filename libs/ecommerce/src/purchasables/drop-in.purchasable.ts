@@ -13,6 +13,7 @@ import {
 import type { AttendeeRef, DropInDateCheck, LineOptions, OrderEntity, OrderLine } from '@inithium/db';
 import { loadSectionContext, loadUserName, parseAttendee, sectionLabel } from './class-section-context';
 import type { PurchasableContext, PurchasableLineRef, PurchasableSource, ResolvedPurchasable } from './purchasable.contract';
+import { hasStaffAgeOverride } from './age-override';
 
 export const DROP_IN_SOURCE_TYPE = 'drop_in';
 
@@ -83,7 +84,15 @@ const dropInPurchasable: PurchasableSource = {
     const dateCheck = await checkDropInDate(section.section, section.semesters, line.classDate, ctx.now);
     if (dateCheck !== 'ok') return { ok: false, reason: DATE_REASONS[dateCheck](label) };
 
-    const attendee = await resolveEligibleAttendee(ctx.userId, await loadUserName(ctx.userId), line.attendee, section.course, ctx.now);
+    const attendee = await resolveEligibleAttendee(
+      ctx.userId,
+      await loadUserName(ctx.userId),
+      line.attendee,
+      section.course,
+      ctx.now,
+      'class',
+      hasStaffAgeOverride(ref, ctx),
+    );
     if (!attendee.ok) return { ok: false, reason: attendee.reason };
 
     // Enrolled in this section for a term that covers the date - they already have a seat.

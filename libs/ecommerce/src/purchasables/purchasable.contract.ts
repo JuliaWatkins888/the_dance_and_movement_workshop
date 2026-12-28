@@ -23,6 +23,9 @@ export interface PurchasableContext {
   // Every line being priced together with this one (the whole cart or order), when there is such a
   // set - lets a source price across its own lines, e.g. an event's multi-ticket discount.
   lines?: PurchasableLineRef[];
+  // Set only for orders staff build in the CMS (Front Desk, Create order) - never for a shopper's
+  // cart - so staff-only line options such as the age override can't be sent from the website.
+  staffOrder?: boolean;
 }
 
 export type ResolvedBilling =
