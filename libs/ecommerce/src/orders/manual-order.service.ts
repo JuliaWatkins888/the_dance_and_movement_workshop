@@ -12,6 +12,7 @@ import type {
 } from '@inithium/db';
 import { getPaymentProvider } from '@inithium/payments';
 import type { PaymentResult } from '@inithium/payments';
+import { AGE_OVERRIDE_NOTE, hasStaffAgeOverride } from '../purchasables/age-override';
 import { evaluateCartDiscount, resolveLine } from '../cart/cart-lines';
 import { settlePayment } from '../checkout/checkout.service';
 import type { PlaceOrderResult } from '../checkout/checkout.service';
@@ -137,12 +138,19 @@ const prepareManualOrder = async (input: ManualOrderInput, options: PrepareOptio
   // A cart merges identical lines; a staff order is a plain list, so repeats are caught here.
   if (new Set(refs.map(lineKey)).size !== refs.length) throw ValidationError('The same item was added twice. Remove the duplicate.');
 
-  const ctx = { userId: customer.id, now: new Date(), lines: refs };
+  const ctx = { userId: customer.id, now: new Date(), lines: refs, staffOrder: true };
   const resolutions = await Promise.all(refs.map((ref) => resolveLine(randomUUID(), ref, ctx)));
   const problems = resolutions.flatMap((resolution, index) => (resolution.ok ? [] : [{ index, reason: resolution.reason }]));
   if (problems.length > 0) throw ValidationError('Some items can’t be added to this order', { lines: problems });
 
-  const lines = resolutions.flatMap((resolution) => (resolution.ok ? [resolution.line] : []));
+  // The waiver shows on the order line wherever it's listed (order detail, the family's orders).
+  const lines = resolutions
+    .flatMap((resolution) => (resolution.ok ? [resolution.line] : []))
+    .map((line) =>
+      hasStaffAgeOverride(line.ref, ctx)
+        ? { ...line, resolved: { ...line.resolved, description: [line.resolved.description, AGE_OVERRIDE_NOTE].filter(Boolean).join(' · ') } }
+        : line,
+    );
   const recurring = lines.find((line) => line.resolved.billing.type === 'recurring');
   if (recurring && !options.allowRecurring) {
     throw ValidationError(`"${recurring.resolved.name}" is billed on a recurring schedule and can’t be added to a staff-created order.`);

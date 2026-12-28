@@ -11,6 +11,7 @@ export { PRODUCT_SOURCE_TYPE } from './purchasables/product.purchasable';
 export { CLASS_SOURCE_TYPE } from './purchasables/class.purchasable';
 export { DROP_IN_SOURCE_TYPE } from './purchasables/drop-in.purchasable';
 export { CLASS_CARD_SOURCE_TYPE } from './purchasables/class-card.purchasable';
+export { AGE_OVERRIDE_OPTION } from './purchasables/age-override';
 export { loadSectionContext } from './purchasables/class-section-context';
 export type { SectionContext } from './purchasables/class-section-context';
 export { WORKSHOP_SOURCE_TYPE } from './purchasables/workshop.purchasable';

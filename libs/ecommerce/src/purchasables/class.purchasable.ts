@@ -31,6 +31,7 @@ import { LEDGER_PAYMENT_PROVIDER } from '../orders/payment-collection';
 import { loadSectionContext, loadUserName, parseAttendee, sameAttendee, sectionLabel } from './class-section-context';
 import type { SectionContext } from './class-section-context';
 import type { PurchasableContext, PurchasableLineRef, PurchasableSource, ResolvedPurchasable } from './purchasable.contract';
+import { hasStaffAgeOverride } from './age-override';
 
 export const CLASS_SOURCE_TYPE = 'class';
 
@@ -142,7 +143,15 @@ const classPurchasable: PurchasableSource = {
     const opensAt = section.schoolYear.registrationOpensAt;
     if (opensAt && opensAt > ctx.now) return { ok: false, reason: 'Registration for this class hasn’t opened yet.' };
 
-    const attendee = await resolveEligibleAttendee(ctx.userId, await loadUserName(ctx.userId), line.attendee, section.course, ctx.now);
+    const attendee = await resolveEligibleAttendee(
+      ctx.userId,
+      await loadUserName(ctx.userId),
+      line.attendee,
+      section.course,
+      ctx.now,
+      'class',
+      hasStaffAgeOverride(ref, ctx),
+    );
     if (!attendee.ok) return { ok: false, reason: attendee.reason };
 
     await releaseExpiredClassSeats(ctx.now);
