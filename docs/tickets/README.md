@@ -47,7 +47,7 @@ Tick a box only when the ticket's own status is `done` or `closed`.
 - [ ] [QA-14](QA-14-class-cards-checkin.md): Adult class cards + CMS check-in · **P1** · needs QA-11
 - [ ] [QA-15](QA-15-private-lessons.md): Recurring private lessons (admin-scheduled) · **P1** · needs QA-06, QA-11
 - [ ] [QA-16](QA-16-payment-troubleshooting.md): Payment troubleshooting runbook + CMS payment health · **P1**
-- [ ] [QA-17](QA-17-paypal.md): PayPal as a payment option (via Stripe) · **P2**
+- [ ] [QA-17](QA-17-paypal.md): PayPal as a payment option (via Stripe) · **P2** · blocked on Stripe eligibility
 
 ## Suggested order
 
