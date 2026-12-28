@@ -2,6 +2,8 @@ import type { CreatePageInput } from '../contracts/page.contract';
 import homePageSeed from './home.page-seed';
 import loginPageSeed from './login.page-seed';
 import signupPageSeed from './signup.page-seed';
+import forgotPasswordPageSeed from './forgot-password.page-seed';
+import resetPasswordPageSeed from './reset-password.page-seed';
 import privacyPolicyPageSeed from './privacy-policy.page-seed';
 import profilePageSeed from './profile.page-seed';
 // inithium:block:gallery:imports:start
@@ -54,6 +56,8 @@ export const pageSeeds: CreatePageInput[] = [
   homePageSeed,
   loginPageSeed,
   signupPageSeed,
+  forgotPasswordPageSeed,
+  resetPasswordPageSeed,
   privacyPolicyPageSeed,
   profilePageSeed,
 // inithium:block:gallery:seeds:start

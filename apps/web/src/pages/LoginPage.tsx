@@ -101,6 +101,9 @@ export const LoginPage = () => {
         <Button onClick={handleSubmit} variant={{ kind: 'filled', color: 'primary' }} disabled={isLoading}>
           {isLoading ? 'Signing in…' : 'Sign in'}
         </Button>
+        <Button variant={{ kind: 'link', color: 'accent' }} onClick={() => navigate('/forgot-password')}>
+          Forgot password?
+        </Button>
       </Box>
 
       <Box flex={{ direction: 'row', align: 'center', justify: 'center', gap: 4 }}>

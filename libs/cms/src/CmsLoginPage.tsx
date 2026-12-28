@@ -91,6 +91,10 @@ export const CmsLoginPage = ({ onLoginSuccess }: CmsLoginPageProps) => {
         <Button onClick={handleSubmit} variant={{ kind: 'filled', color: 'primary' }} disabled={isLoading}>
           {isLoading ? 'Signing in…' : 'Sign in'}
         </Button>
+        {/* A full page load on purpose: the reset pages belong to the public site, outside this app. */}
+        <Button variant={{ kind: 'link', color: 'accent' }} onClick={() => window.location.assign('/forgot-password')}>
+          Forgot password?
+        </Button>
       </Box>
     </Box>
   );

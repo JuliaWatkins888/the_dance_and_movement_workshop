@@ -10,6 +10,14 @@ export type { PageSearchField, ListPagesParams, ListPagesResult, UpdatePageInput
 export { usePageParams } from './usePageParams';
 export { authApi, useGetMeQuery, useLoginMutation, useRegisterMutation } from './endpoints/auth.endpoints';
 export type { AuthUser, LoginCredentials, RegisterInput, AuthResponse } from './endpoints/auth.endpoints';
+export {
+  passwordResetApi,
+  useGetPasswordResetAvailabilityQuery,
+  useRequestPasswordResetMutation,
+  useResetPasswordMutation,
+  useSendPasswordResetEmailMutation,
+} from './endpoints/password-reset.endpoints';
+export type { ResetPasswordInput } from './endpoints/password-reset.endpoints';
 export { ACCESS_TOKEN_STORAGE_KEY, getStoredAccessToken, setStoredAccessToken } from './tokenStorage';
 export { isRateLimitedError, RATE_LIMITED_MESSAGE } from './rateLimit';
 

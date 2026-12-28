@@ -23,3 +23,12 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required').max(1024),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: accountEmailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: newPasswordSchema,
+});

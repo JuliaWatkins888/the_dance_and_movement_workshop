@@ -37,8 +37,8 @@ Tick a box only when the ticket's own status is `done` or `closed`.
 - [x] [QA-04](QA-04-inline-add-student.md): Add a student inline from the registration screen · **P1** · needs QA-03
 - [x] [QA-05](QA-05-staff-page-visibility.md): Hide staff from the public Staff page (Melissa) · **P1**
 - [x] [QA-06](QA-06-editable-hours-contact.md): CMS-editable studio hours & contact info · **P1**
-- [x] [QA-07](QA-07-email-infrastructure.md): Transactional email package (Resend) · **P0** · closed, not implemented
-- [x] [QA-08](QA-08-password-reset.md): Forgot-password flow + staff-initiated reset · **P0** · closed, not implemented
+- [ ] [QA-07](QA-07-email-infrastructure.md): Transactional email package (Resend) · **P0** · reopened 2026-12-28, in review
+- [ ] [QA-08](QA-08-password-reset.md): Forgot-password flow + staff-initiated reset · **P0** · reopened 2026-12-28, in review
 - [x] [QA-09](QA-09-policy-consent-signature.md): Policy acknowledgement + typed signature at registration · **P0**
 - [x] [QA-10](QA-10-show-semester-withdrawal-lock.md): Show-semester withdrawal lock for dancers 7+ · **P1**
 - [ ] [QA-11](QA-11-account-ledger.md): Account ledger: one-off charges, cash/check payments, pay balance online · **P0**

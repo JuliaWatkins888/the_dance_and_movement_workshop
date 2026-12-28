@@ -4,14 +4,17 @@ import { UserRepository } from '../../contracts/user.contract';
 import { PageRepository } from '../../contracts/page.contract';
 import { NotificationRepository } from '../../contracts/notification.contract';
 import { SettingsRepository } from '../../contracts/settings.contract';
+import { PasswordResetTokenRepository } from '../../contracts/password-reset-token.contract';
 import { createMongoUserRepository } from './user.repository';
 import { createMongoPageRepository } from './page.repository';
 import { createMongoNotificationRepository } from './notification.repository';
 import { createMongoSettingsRepository } from './settings.repository';
+import { createMongoPasswordResetTokenRepository } from './password-reset-token.repository';
 import { UserModel } from './models/userModel';
 import { PageModel } from '../../schemas/page.schema';
 import { NotificationModel } from '../../schemas/notification.schema';
 import { SettingsModel } from '../../schemas/settings.schema';
+import { PasswordResetTokenModel } from '../../schemas/password-reset-token.schema';
 // inithium:block:gallery:imports:start
 import { GalleryRepository } from '../../contracts/gallery-image.contract';
 import { createMongoGalleryImageRepository } from './gallery-image.repository';
@@ -143,6 +146,7 @@ const userRepository = createMongoUserRepository(UserModel);
 const pageRepository = createMongoPageRepository(PageModel);
 const notificationRepository = createMongoNotificationRepository(NotificationModel);
 const settingsRepository = createMongoSettingsRepository(SettingsModel);
+const passwordResetTokenRepository = createMongoPasswordResetTokenRepository(PasswordResetTokenModel);
 // inithium:block:gallery:repository-instances:start
 const galleryRepository = createMongoGalleryImageRepository(GalleryImageModel);
 // inithium:block:gallery:repository-instances:end
@@ -223,6 +227,7 @@ export const mongoProvider: DbProvider = {
   getPageRepository: (): PageRepository => pageRepository,
   getNotificationRepository: (): NotificationRepository => notificationRepository,
   getSettingRepository: (): SettingsRepository => settingsRepository,
+  getPasswordResetTokenRepository: (): PasswordResetTokenRepository => passwordResetTokenRepository,
 // inithium:block:gallery:members:start
   getGalleryRepository: (): GalleryRepository => galleryRepository,
 // inithium:block:gallery:members:end

@@ -38,3 +38,19 @@ export const registerRateLimiter = createLimiter(ONE_HOUR_MS, 5, 'Too many accou
 export const passwordRateLimiter = createLimiter(FIFTEEN_MINUTES_MS, 10, 'Too many password attempts. Please try again in a few minutes.');
 
 export const discountCodeRateLimiter = createLimiter(FIFTEEN_MINUTES_MS, 20, 'Too many promo code attempts. Please try again in a few minutes.');
+
+// Counts every request, not just failures: each one can send an email.
+export const forgotPasswordRateLimiter = createLimiter(FIFTEEN_MINUTES_MS, 5, 'Too many reset requests. Please try again in a few minutes.', false);
+
+// Caps how many reset emails one address can receive, however many IPs ask.
+export const forgotPasswordAccountRateLimiter = rateLimit({
+  windowMs: ONE_HOUR_MS,
+  limit: 3,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req: Request) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    return `forgot-password:${email}`;
+  },
+  message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many reset requests for this email. Please try again later.' } },
+});

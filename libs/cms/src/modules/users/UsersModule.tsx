@@ -8,11 +8,18 @@ import {
   Pagination,
   SearchFilterBar,
   Text,
+  alert,
   dialog,
   resolveAvatarConfigProps,
   useSelection,
 } from '@inithium/ui';
-import { useDeleteUserMutation, useListUsersQuery } from '@inithium/api-client';
+import {
+  readApiError,
+  useDeleteUserMutation,
+  useGetPasswordResetAvailabilityQuery,
+  useListUsersQuery,
+  useSendPasswordResetEmailMutation,
+} from '@inithium/api-client';
 import type { AdminUser, UserSearchField } from '@inithium/api-client';
 import { canAccessCmsResource, useCmsCurrentUser } from '../../CmsCurrentUserContext';
 import { openAccountLedger } from '../ledger/openAccountLedger';
@@ -56,6 +63,17 @@ export const UsersModule = () => {
     searchField,
   });
   const [deleteUser] = useDeleteUserMutation();
+  const { data: resetAvailability } = useGetPasswordResetAvailabilityQuery();
+  const [sendPasswordResetEmail] = useSendPasswordResetEmailMutation();
+
+  const handleSendResetEmail = async (user: AdminUser) => {
+    try {
+      const { sentTo } = await sendPasswordResetEmail(user.id).unwrap();
+      alert.success(`Reset link sent to ${sentTo}. It works once and expires in an hour.`, { position: 'bottom-right' });
+    } catch (error) {
+      alert.danger(readApiError(error, 'The reset email couldn’t be sent.').message, { position: 'bottom-right' });
+    }
+  };
   const selection = useSelection();
 
   // invalidatesTags/providesTags ('User') should trigger this automatically, but an explicit
@@ -189,6 +207,9 @@ export const UsersModule = () => {
                     />
                   ) : null}
                   <IconButton icon="Signature" label={`Policy signatures for ${user.email}`} onClick={() => openPolicyConsentsDialog(user)} />
+                  {resetAvailability?.available ? (
+                    <IconButton icon="EnvelopeSimple" label={`Email a password reset link to ${user.email}`} onClick={() => handleSendResetEmail(user)} />
+                  ) : null}
                   <IconButton icon="PencilSimple" label={`Edit ${user.email}`} onClick={() => openEditDialog(user)} />
                   <IconButton
                     icon="Trash"

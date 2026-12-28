@@ -89,6 +89,7 @@ export const getUserRegistrationsByDay = () => getUserRepository().countRegistra
 export const countAllUsers = () => getUserRepository().countAll();
 export const transferOwnership = (newOwnerId: string) => getUserRepository().transferOwnership(newOwnerId);
 export const revokeUserSessions = (id: string) => getUserRepository().revokeSessions(id);
+export const getPasswordResetTokenRepository = () => activeProvider.getPasswordResetTokenRepository();
 
 export const getPageRepository = () => activeProvider.getPageRepository();
 export const findPageByRoutePattern = (routePattern: string) =>
@@ -351,6 +352,11 @@ export type {
   CapabilityOverrides,
 } from './contracts/user.contract';
 export { CORE_ROLES, AVATAR_VARIANTS, AVATAR_SHAPES, DEFAULT_AVATAR_CONFIG } from './contracts/user.contract';
+export type {
+  PasswordResetTokenEntity,
+  CreatePasswordResetTokenInput,
+  PasswordResetTokenRepository,
+} from './contracts/password-reset-token.contract';
 export type {
   AvatarVariant,
   AvatarShape,

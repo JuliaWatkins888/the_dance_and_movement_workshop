@@ -1,9 +1,26 @@
 # QA-07: Transactional email package (Resend)
 
-- **Status:** `closed` (not implemented, see "Closeout")
-- **Priority:** P0 (blocked QA-08 password reset, which is also closed)
+- **Status:** `review` (reopened 2026-12-28, see "Reopened")
+- **Priority:** P0
 - **Depends on:** -
-- **Branch:** none, no code changed
+- **Branch:** `feature/password-reset-email` (shared with QA-08)
+
+## Reopened (2026-12-28)
+
+The client opted in on 2026-12-11 ("Let's do the email option"), so this was built for launch.
+The Closeout below is history.
+
+- `@inithium/email` (`libs/email`): `EmailProvider` contract, a Resend provider, a console provider
+  for development, `sendEmail()` (never throws, logs failures without the body), an inline-styled
+  layout and the password reset template.
+- **Deviation:** the Resend provider calls the REST API with `fetch` instead of adding the
+  `resend` SDK. It's a single POST, and this way there's no new dependency or lockfile change.
+- Env: `EMAIL_RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, plus `PUBLIC_WEB_URL` for links
+  (README → Environment → Email).
+- Resend's free tier allows 100 emails a day, which is plenty for password resets. Upgrade only if
+  more kinds of email are added later.
+- **Still manual:** create the Resend account, verify the domain (DNS records at Squarespace), and
+  set the env vars on the Render API.
 
 The steps and acceptance criteria below are unticked on purpose. Nothing in them was built. They
 stay here as the spec if the client later chooses to add an email provider.
