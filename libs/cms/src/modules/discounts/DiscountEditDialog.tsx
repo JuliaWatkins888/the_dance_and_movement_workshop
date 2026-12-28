@@ -279,6 +279,9 @@ export const DiscountEditDialog = ({ discount, onDone, onCancel }: DiscountEditD
       <Text as="p" textColor={{ color: 'surface', intensity: 800 }} className="text-sm font-medium">
         {summary}
       </Text>
+      <Text as="p" textColor={{ color: 'surface', intensity: 600 }} className="text-sm">
+        Class cards and account balance payments never take promo codes.
+      </Text>
 
       <Divider color={{ color: 'surface', intensity: 300 }} />
 

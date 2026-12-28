@@ -29,6 +29,8 @@ const classCardPurchasable: PurchasableSource = {
       categories: [CATEGORY],
       requiresShipping: false,
       maxQuantity: 1,
+      // The owner's rule: a class card is already a discount, so no promo code applies to it.
+      excludeFromDiscounts: true,
       billing: { type: 'one_time' },
     };
   },
