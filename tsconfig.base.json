@@ -60,6 +60,9 @@
       "@inithium/ecommerce": [
         "./libs/ecommerce/src/index.ts"
       ],
+      "@inithium/email": [
+        "./libs/email/src/index.ts"
+      ],
       "@inithium/storage": [
         "./libs/storage/src/index.ts"
       ]

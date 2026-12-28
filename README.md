@@ -11,6 +11,23 @@
 All variables are listed in [`.env.example`](.env.example). On the deployed API, set them in the
 host's environment settings.
 
+### Email (Resend)
+
+The API sends one kind of email today: password reset links (the "Forgot password?" link on the
+site, CMS and Time Clock login screens, and the envelope button in CMS → Users).
+
+| Variable | Value |
+| --- | --- |
+| `EMAIL_RESEND_API_KEY` | A Resend API key with sending access. |
+| `EMAIL_FROM` | `The Dance and Movement Workshop <no-reply@your-domain>`. The domain must be verified in Resend (Domains → Add domain, then add the DNS records it lists at the domain's DNS host). |
+| `EMAIL_REPLY_TO` | Optional. Where replies go, such as the studio inbox. |
+| `PUBLIC_WEB_URL` | Optional. The site address used in emailed links. Defaults to the first `WEB_ORIGIN`. |
+
+Without a key and sender in production, the "Forgot password?" page tells visitors to contact the
+studio, and the Users button is hidden. Outside production, emails are printed to the API log
+instead, so local work needs no Resend account. Reset links are single-use, expire after an hour,
+and sign the account out everywhere once used.
+
 ### Image storage (Cloudflare R2)
 
 Every CMS image upload (gallery, staff, programs, workshops, events, products, logo and home

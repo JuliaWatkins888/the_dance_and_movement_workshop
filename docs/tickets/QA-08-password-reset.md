@@ -1,9 +1,30 @@
 # QA-08: Forgot-password flow + staff-initiated reset
 
-- **Status:** `closed` (not implemented, see "Closeout")
+- **Status:** `review` (reopened 2026-12-28, see "Reopened")
 - **Priority:** P0
 - **Depends on:** QA-07
-- **Branch:** none, no code changed
+- **Branch:** `feature/password-reset-email`
+
+## Reopened (2026-12-28)
+
+Built for launch after the client asked for the email option on 2026-12-11.
+
+- `POST /auth/password/forgot`: same 200 response and timing whether or not the email has an
+  account (the lookup and send run after responding). Rate-limited per IP (5 per 15 min) and per
+  email (3 per hour). Returns 503 only when email isn't configured.
+- `POST /auth/password/reset`: atomic single-use token (only its SHA-256 hash is stored, with a
+  TTL index), valid 60 minutes. Sets the password, retires the user's other links and revokes
+  every session.
+- `GET /auth/password/reset-availability`: the forgot page shows "contact the studio" when email
+  isn't configured.
+- `POST /api/users/:id/password-reset-email` (`users:manage`, same reach rule as editing): the
+  envelope button in CMS → Users.
+- Web pages `/forgot-password` and `/reset-password` (page seeds, created at API boot), and a
+  "Forgot password?" link on the site, CMS and Time Clock login screens.
+- **Not built:** the `mustChangePassword` temporary-password flag. Staff can still set a password
+  in the user dialog as before, but emailing a link is now the better answer, so nobody else ever
+  knows the password.
+- The owner can now recover a forgotten password through the email link too.
 
 The steps and acceptance criteria below are unticked on purpose. Nothing in them was built. They
 stay here as the spec if the client later chooses self-service reset.

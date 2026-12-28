@@ -2,6 +2,8 @@ import type { PageComponentMap } from '@inithium/ui';
 import { HomePage } from './HomePage';
 import { LoginPage } from './LoginPage';
 import { SignupPage } from './SignupPage';
+import { ForgotPasswordPage } from './ForgotPasswordPage';
+import { ResetPasswordPage } from './ResetPasswordPage';
 import { PrivacyPolicyPage } from './PrivacyPolicyPage';
 import { ProfilePage } from './ProfilePage';
 // inithium:block:gallery:imports:start
@@ -50,6 +52,8 @@ export const pageComponents: PageComponentMap = {
   home: HomePage,
   login: LoginPage,
   signup: SignupPage,
+  'forgot-password': ForgotPasswordPage,
+  'reset-password': ResetPasswordPage,
   'privacy-policy': PrivacyPolicyPage,
   profile: ProfilePage,
 // inithium:block:gallery:components:start

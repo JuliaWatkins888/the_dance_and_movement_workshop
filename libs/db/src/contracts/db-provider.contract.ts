@@ -2,6 +2,7 @@ import { UserRepository } from './user.contract';
 import { PageRepository } from './page.contract';
 import { NotificationRepository } from './notification.contract';
 import { SettingsRepository } from './settings.contract';
+import { PasswordResetTokenRepository } from './password-reset-token.contract';
 // inithium:block:gallery:imports:start
 import { GalleryRepository } from './gallery-image.contract';
 // inithium:block:gallery:imports:end
@@ -74,6 +75,7 @@ export interface DbProvider {
   getPageRepository: () => PageRepository;
   getNotificationRepository: () => NotificationRepository;
   getSettingRepository: () => SettingsRepository;
+  getPasswordResetTokenRepository: () => PasswordResetTokenRepository;
 // inithium:block:gallery:members:start
   getGalleryRepository: () => GalleryRepository;
 // inithium:block:gallery:members:end

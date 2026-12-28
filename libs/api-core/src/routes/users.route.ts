@@ -6,6 +6,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
   UnauthorizedError,
   ValidationError,
 } from '@inithium/api-utils';
@@ -22,6 +23,8 @@ import {
   transferOwnership,
 } from '@inithium/db';
 import type { UserEntity, UserSearchField } from '@inithium/db';
+import { isEmailAvailable } from '@inithium/email';
+import { issuePasswordReset } from '../services/password-reset.service';
 import { createUserSchema, updateUserSchema, updateUserPermissionsSchema } from '../schemas/users.schema';
 
 const router: RouterType = Router();
@@ -278,6 +281,21 @@ router.delete(
     }
 
     res.status(204).send();
+  }),
+);
+
+// Emails the account a reset link on its behalf (for a family who can't find the Forgot password
+// link). Same reach rules as editing the user: nobody can target an account above their own.
+router.post(
+  '/api/users/:id/password-reset-email',
+  requireAuth,
+  requirePermission('users:manage'),
+  asyncHandler(async (req: Request, res: Response) => {
+    if (!isEmailAvailable()) throw ServiceUnavailableError('Email isn’t set up on this site yet, so a reset link can’t be sent.');
+    const target = await loadManageableTarget(req, normalizeId(req.params.id));
+    const result = await issuePasswordReset(target);
+    if (!result.ok) throw ServiceUnavailableError('The reset email couldn’t be sent. Try again in a few minutes.');
+    res.status(200).json(createSuccessResponse({ sentTo: target.email }));
   }),
 );
 
